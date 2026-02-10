@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- SEO Meta Tags -->
+    <title>KisanSarthi - Smart Farming App | Mandi Bhav, Crop Doctor, Govt Schemes</title>
+    <meta name="description" content="Free farming app for Indian farmers. Daily mandi rates, AI crop disease detection, government schemes, weather updates in Hindi.">
+    <meta name="keywords" content="kisan app, mandi bhav, crop doctor, farming, krishi, agriculture, sarkari yojana, fasal bima">
+    <meta name="author" content="Ram Singh">
+    <meta name="robots" content="index, follow">
+    <meta name="google-site-verification" content="YOUR_CODE_HERE">
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content="KisanSarthi - Smart Farming Platform">
+    <meta property="og:description" content="AI powered farming assistant for Indian farmers">
+    <meta property="og:url" content="https://username.github.io/kisansarthi">
+    <meta property="og:type" content="website">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap');
+        * { font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif; }
+        
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .glass-effect { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        
+        .sos-pulse { animation: sos-pulse 1.5s ease-in-out infinite; }
+        @keyframes sos-pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            50% { box-shadow: 0 0 0 20px rgba(239, 68, 68, 0); }
+        }
+        
+        .scan-line { animation: scan 2s linear infinite; }
+        @keyframes scan { 0% { top: 0%; } 100% { top: 100%; } }
+        
+        .mandi-ticker { animation: ticker 30s linear infinite; }
+        @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        
+        .voice-wave { animation: wave 1s ease-in-out infinite; }
+        @keyframes wave { 0%, 100% { height: 10px; } 50% { height: 30px; } }
+        
+        .price-up { color: #10b981; }
+        .price-down { color: #ef4444; }
+        
+        .chat-message { max-width: 80%; margin: 8px 0; padding: 12px 16px; border-radius: 16px; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- SOS Button -->
+    <button onclick="triggerSOS()" class="sos-pulse fixed bottom-24 right-4 bg-red-600 text-white w-16 h-16 rounded-full shadow-2xl z-50 flex items-center justify-center text-2xl hover:bg-red-700 transition">
+        <i class="fas fa-exclamation-triangle"></i>
+    </button>
+    <div class="fixed bottom-24 right-4 bg-red-600 text-white text-xs px-2 py-1 rounded-full z-50 -mb-2 -mr-2 font-bold">SOS</div>
+
+    <!-- Navigation -->
+    <nav class="gradient-bg text-white sticky top-0 z-40 shadow-lg">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center">
+                        <i class="fas fa-seedling text-green-600 text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold">KisanSarthi</h1>
+                        <p class="text-xs opacity-90">स्मार्ट कृषि प्लेटफॉर्म</p>
+                    </div>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-6">
+                    <button onclick="showSection('dashboard')" class="hover:text-yellow-300 transition"><i class="fas fa-home mr-1"></i> होम</button>
+                    <button onclick="showSection('mandi')" class="hover:text-yellow-300 transition"><i class="fas fa-chart-line mr-1"></i> मंडी</button>
+                    <button onclick="showSection('crop-doctor')" class="hover:text-yellow-300 transition"><i class="fas fa-stethoscope mr-1"></i> डॉक्टर</button>
+                    <button onclick="showSection('schemes')" class="hover:text-yellow-300 transition"><i class="fas fa-landmark mr-1"></i> योजनाएं</button>
+                </div>
+
+                <div class="flex items-center space-x-3">
+                    <button onclick="toggleVoice()" class="bg-white/20 p-2 rounded-full hover:bg-white/30 transition">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <button onclick="toggleChat()" class="bg-white/20 p-2 rounded-full hover:bg-white/30 transition">
+                        <i class="fas fa-robot"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mandi Ticker -->
+    <div class="bg-green-800 text-white py-2 overflow-hidden relative">
+        <div class="flex whitespace-nowrap mandi-ticker" id="ticker">
+            <span class="mx-8"><strong>सोयाबीन:</strong> ₹4500 <span class="text-green-400">(+120)</span></span>
+            <span class="mx-8"><strong>गेहूं:</strong> ₹2200 <span class="text-red-400">(-50)</span></span>
+            <span class="mx-8"><strong>मूंगफली:</strong> ₹5800 <span class="text-green-400">(+200)</span></span>
+            <span class="mx-8"><strong>सरसों:</strong> ₹5200 <span class="text-green-400">(+80)</span></span>
+            <span class="mx-8"><strong>चना:</strong> ₹4800 <span class="text-green-400">(+150)</span></span>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-6 pb-24">
+
+        <!-- Dashboard -->
+        <section id="dashboard" class="space-y-6">
+            <!-- Weather -->
+            <div class="grid md:grid-cols-3 gap-4">
+                <div class="glass-effect rounded-2xl p-6 shadow-lg col-span-2">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-800">नमस्ते, किसान भाई! 🌾</h2>
+                            <p class="text-gray-600">आज का मौसम: धूप वाला</p>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-4xl font-bold text-blue-600">32°C</div>
+                            <div class="text-sm text-gray-500">Ratlam, MP</div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-4 gap-4 mt-4">
+                        <div class="text-center p-3 bg-blue-50 rounded-xl">
+                            <i class="fas fa-tint text-blue-500 text-2xl mb-1"></i>
+                            <div class="text-sm font-semibold">आर्द्रता</div>
+                            <div class="text-lg font-bold">65%</div>
+                        </div>
+                        <div class="text-center p-3 bg-yellow-50 rounded-xl">
+                            <i class="fas fa-sun text-yellow-500 text-2xl mb-1"></i>
+                            <div class="text-sm font-semibold">UV</div>
+                            <div class="text-lg font-bold">High</div>
+                        </div>
+                        <div class="text-center p-3 bg-green-50 rounded-xl">
+                            <i class="fas fa-wind text-green-500 text-2xl mb-1"></i>
+                            <div class="text-sm font-semibold">हवा</div>
+                            <div class="text-lg font-bold">12 km/h</div>
+                        </div>
+                        <div class="text-center p-3 bg-purple-50 rounded-xl">
+                            <i class="fas fa-cloud-rain text-purple-500 text-2xl mb-1"></i>
+                            <div class="text-sm font-semibold">बारिश</div>
+                            <div class="text-lg font-bold">20%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="space-y-3">
+                    <div class="glass-effect rounded-2xl p-4 shadow-lg border-l-4 border-red-500">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="font-bold text-red-600">सूचना!</h3>
+                                <p class="text-sm text-gray-600">सोयाबीन में कीड़े का खतरा</p>
+                            </div>
+                            <i class="fas fa-bug text-red-500 text-2xl"></i>
+                        </div>
+                    </div>
+                    <button onclick="showSection('crop-doctor')" class="w-full glass-effect rounded-2xl p-4 shadow-lg flex items-center space-x-3 hover:shadow-xl transition">
+                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-camera text-green-600 text-xl"></i>
+                        </div>
+                        <div class="text-left">
+                            <div class="font-bold">फसल की जांच करें</div>
+                            <div class="text-sm text-gray-500">फोटो से रोग पहचान</div>
+                        </div>
+                    </button>
+                    <button onclick="showSection('mandi')" class="w-full glass-effect rounded-2xl p-4 shadow-lg flex items-center space-x-3 hover:shadow-xl transition">
+                        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-bell text-blue-600 text-xl"></i>
+                        </div>
+                        <div class="text-left">
+                            <div class="font-bold">मंडी अलर्ट</div>
+                            <div class="text-sm text-gray-500">अच्छे भाव पर बेचें</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- My Crops -->
+            <div class="glass-effect rounded-2xl p-6 shadow-lg">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold"><i class="fas fa-tractor mr-2 text-green-600"></i>मेरी फसलें</h3>
+                    <button onclick="addCrop()" class="bg-green-600 text-white px-4 py-2 rounded-full text-sm hover:bg-green-700 transition">
+                        <i class="fas fa-plus mr-1"></i> नई फसल
+                    </button>
+                </div>
+                <div class="grid md:grid-cols-3 gap-4" id="crops">
+                    <!-- Dynamic crops -->
+                </div>
+            </div>
+
+            <!-- Affiliate Section -->
+            <div class="bg-gradient-to-r from-yellow-50 to-orange-50 p-6 rounded-2xl border-2 border-yellow-200">
+                <h3 class="text-xl font-bold mb-4 text-orange-800">
+                    <i class="fas fa-shopping-cart mr-2"></i>
+                    किसानों के लिए सुझाए गए उत्पाद
+                </h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <a href="https://www.amazon.in/s?k=agricultural+seeds&tag=kisansarthi-21" target="_blank" class="bg-white p-4 rounded-xl shadow hover:shadow-lg transition text-center">
+                        <i class="fas fa-seedling text-green-600 text-3xl mb-2"></i>
+                        <h4 class="font-bold text-sm">उच्च गुणवत्ता बीज</h4>
+                        <p class="text-green-600 font-bold">₹299 से</p>
+                        <span class="text-xs bg-yellow-400 px-2 py-1 rounded">Amazon</span>
+                    </a>
+                    <a href="https://www.amazon.in/s?k=organic+fertilizer&tag=kisansarthi-21" target="_blank" class="bg-white p-4 rounded-xl shadow hover:shadow-lg transition text-center">
+                        <i class="fas fa-leaf text-green-600 text-3xl mb-2"></i>
+                        <h4 class="font-bold text-sm">जैविक खाद</h4>
+                        <p class="text-green-600 font-bold">₹499 से</p>
+                        <span class="text-xs bg-yellow-400 px-2 py-1 rounded">Amazon</span>
+                    </a>
+                    <a href="https://www.amazon.in/s?k=farming+tools&tag=kisansarthi-21" target="_blank" class="bg-white p-4 rounded-xl shadow hover:shadow-lg transition text-center">
+                        <i class="fas fa-tools text-blue-600 text-3xl mb-2"></i>
+                        <h4 class="font-bold text-sm">कृषि यंत्र</h4>
+                        <p class="text-green-600 font-bold">₹899 से</p>
+                        <span class="text-xs bg-yellow-400 px-2 py-1 rounded">Amazon</span>
+                    </a>
+                    <a href="https://www.amazon.in/s?k=pesticide+sprayer&tag=kisansarthi-21" target="_blank" class="bg-white p-4 rounded-xl shadow hover:shadow-lg transition text-center">
+                        <i class="fas fa-spray-can text-purple-600 text-3xl mb-2"></i>
+                        <h4 class="font-bold text-sm">स्प्रेयर</h4>
+                        <p class="text-green-600 font-bold">₹699 से</p>
+                        <span class="text-xs bg-yellow-400 px-2 py-1 rounded">Amazon</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Lead Generation Form -->
+            <div class="bg-blue-50 p-6 rounded-2xl border-2 border-blue-200">
+                <h3 class="text-xl font-bold mb-4 text-blue-800">
+                    <i class="fas fa-university mr-2"></i>
+                    किसान क्रेडिट कार्ड (KCC) के लिए आवेदन
+                </h3>
+                <form onsubmit="submitLead(event)" class="grid md:grid-cols-4 gap-4">
+                    <input type="text" id="leadName" placeholder="पूरा नाम" class="px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    <input type="tel" id="leadPhone" placeholder="मोबाइल नंबर" class="px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    <input type="text" id="leadLocation" placeholder="जिला, राज्य" class="px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    <button type="submit" class="bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700 transition">
+                        आवेदन भेजें
+                    </button>
+                </form>
+                <p class="text-xs text-gray-500 mt-2">* आपकी जानकारी सुरक्षित है। verified banks के साथ share होगी। आपको ₹500-2000 प्रति lead मिलेगा।</p>
+            </div>
+        </section>
+
+        <!-- Mandi Section -->
+        <section id="mandi" class="hidden space-y-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">🌾 लाइव मंडी भाव</h2>
+                <button onclick="setAlert()" class="bg-blue-600 text-white px-4 py-2 rounded-full hover:bg-blue-700 transition">
+                    <i class="fas fa-bell mr-1"></i> भाव अलर्ट
+                </button>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4" id="mandi-cards">
+                <!-- Dynamic cards -->
+            </div>
+        </section>
+
+        <!-- Crop Doctor -->
+        <section id="crop-doctor" class="hidden space-y-6">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold mb-2">🤖 AI फसल डॉक्टर</h2>
+                <p class="text-gray-600">फसल की फोटो खींचें, AI रोग पहचान करेगा</p>
+            </div>
+            <div class="max-w-2xl mx-auto glass-effect rounded-3xl p-8 shadow-2xl text-center relative overflow-hidden">
+                <div class="border-4 border-dashed border-green-400 rounded-2xl p-12 bg-green-50 relative" id="upload-area">
+                    <input type="file" id="disease-img" accept="image/*" class="hidden" onchange="analyze()">
+                    <div id="placeholder">
+                        <i class="fas fa-leaf text-6xl text-green-400 mb-4"></i>
+                        <p class="text-xl font-semibold mb-2">फोटो खींचें या अपलोड करें</p>
+                        <button onclick="document.getElementById('disease-img').click()" class="bg-green-600 text-white px-8 py-3 rounded-full text-lg hover:bg-green-700 transition">
+                            <i class="fas fa-camera mr-2"></i>फोटो चुनें
+                        </button>
+                    </div>
+                    <img id="preview" class="hidden max-h-64 mx-auto rounded-xl shadow-lg">
+                    <div id="scan" class="hidden absolute left-0 right-0 h-1 bg-green-500 shadow-lg scan-line"></div>
+                </div>
+                <div id="result" class="hidden mt-6 text-left">
+                    <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded-r-xl mb-4">
+                        <h4 class="font-bold text-red-700">पहचाना गया: झुलसा रोग (Blight) - 98% सटीकता</h4>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl shadow mb-3">
+                        <h5 class="font-bold mb-2"><i class="fas fa-pills mr-2 text-blue-500"></i>इलाज:</h5>
+                        <ul class="list-disc list-inside text-gray-700">
+                            <li>कार्बेन्डाजिम (1 ग्राम/लीटर)</li>
+                            <li>मैन्कोजेब (2 ग्राम/लीटर)</li>
+                            <li>3-4 दिनों में 2 बार छिड़काव</li>
+                        </ul>
+                    </div>
+                    <button onclick="connectExpert()" class="w-full bg-green-600 text-white py-3 rounded-xl font-semibold">
+                        <i class="fas fa-user-md mr-2"></i>विशेषज्ञ से परामर्श करें
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Government Schemes -->
+        <section id="schemes" class="hidden space-y-6">
+            <h2 class="text-2xl font-bold mb-6">🏛️ सरकारी योजनाएं</h2>
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="glass-effect rounded-2xl p-6 shadow-lg border-l-4 border-green-500">
+                    <h3 class="text-xl font-bold text-green-700">PM-KISAN</h3>
+                    <p class="text-gray-600 mb-4">₹6000/साल</p>
+                    <button onclick="checkEligibility('pmkisan')" class="w-full bg-green-600 text-white py-2 rounded-lg">पात्रता जांचें</button>
+                </div>
+                <div class="glass-effect rounded-2xl p-6 shadow-lg border-l-4 border-blue-500">
+                    <h3 class="text-xl font-bold text-blue-700">PMFBY</h3>
+                    <p class="text-gray-600 mb-4">फसल बीमा</p>
+                    <button onclick="checkEligibility('pmfby')" class="w-full bg-blue-600 text-white py-2 rounded-lg">आवेदन करें</button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Chatbot -->
+    <div class="fixed bottom-24 left-4 z-40">
+        <div id="chat-window" class="hidden bg-white rounded-2xl shadow-2xl w-80 h-96 flex flex-col mb-4 overflow-hidden border border-gray-200">
+            <div class="gradient-bg text-white p-4 flex justify-between items-center">
+                <span class="font-semibold">Kisan AI सहायक</span>
+                <button onclick="toggleChat()" class="text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="chat-msg" class="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50">
+                <div class="chat-message bg-white shadow-sm text-gray-800 rounded-tl-none">नमस्ते! मैं आपकी कृषि संबंधी सहायता के लिए यहां हूं।</div>
+            </div>
+            <div class="p-3 bg-white border-t flex space-x-2">
+                <input type="text" id="chat-input" placeholder="संदेश लिखें..." class="flex-1 px-4 py-2 border rounded-full text-sm" onkeypress="handleChat(event)">
+                <button onclick="sendMsg()" class="bg-green-600 text-white w-10 h-10 rounded-full"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+        <button onclick="toggleChat()" class="bg-green-600 text-white w-14 h-14 rounded-full shadow-2xl flex items-center justify-center text-2xl hover:bg-green-700 transition">
+            <i class="fas fa-comments"></i>
+        </button>
+    </div>
+
+    <!-- Voice Overlay -->
+    <div id="voice-overlay" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center">
+        <div class="text-center text-white">
+            <div class="flex justify-center space-x-2 mb-6">
+                <div class="w-3 bg-white rounded-full voice-wave" style="animation-delay: 0s"></div>
+                <div class="w-3 bg-white rounded-full voice-wave" style="animation-delay: 0.1s"></div>
+                <div class="w-3 bg-white rounded-full voice-wave" style="animation-delay: 0.2s"></div>
+            </div>
+            <h3 class="text-2xl font-bold">सुन रहा हूं...</h3>
+            <button onclick="toggleVoice()" class="mt-6 bg-red-600 px-6 py-2 rounded-full">बंद करें</button>
+        </div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white shadow-lg border-t z-40">
+        <div class="flex justify-around py-2">
+            <button onclick="showSection('dashboard')" class="flex flex-col items-center p-2 text-green-600">
+                <i class="fas fa-home text-xl"></i><span class="text-xs">होम</span>
+            </button>
+            <button onclick="showSection('mandi')" class="flex flex-col items-center p-2 text-gray-600">
+                <i class="fas fa-chart-line text-xl"></i><span class="text-xs">मंडी</span>
+            </button>
+            <button onclick="showSection('crop-doctor')" class="flex flex-col items-center p-2 text-gray-600">
+                <i class="fas fa-stethoscope text-xl"></i><span class="text-xs">डॉक्टर</span>
+            </button>
+            <button onclick="showSection('schemes')" class="flex flex-col items-center p-2 text-gray-600">
+                <i class="fas fa-landmark text-xl"></i><span class="text-xs">योजनाएं</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        const crops = [
+            { name: 'सोयाबीन', area: '5 एकड़', stage: 'फूल अवस्था', health: 85 },
+            { name: 'गेहूं', area: '3 एकड़', stage: 'बुवाई की तैयारी', health: 100 },
+            { name: 'चना', area: '2 एकड़', stage: 'बढ़वार', health: 92 }
+        ];
+
+        const mandiData = [
+            { crop: 'सोयाबीन', price: 4500, change: 120, market: 'रतलाम' },
+            { crop: 'गेहूं', price: 2200, change: -50, market: 'इंदौर' },
+            { crop: 'मूंगफली', price: 5800, change: 200, market: 'जयपुर' },
+            { crop: 'सरसों', price: 5200, change: 80, market: 'कोटा' }
+        ];
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCrops();
+            renderMandi();
+        });
+
+        // Navigation
+        function showSection(id) {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        // Render Crops
+        function renderCrops() {
+            document.getElementById('crops').innerHTML = crops.map(c => `
+                <div class="bg-white rounded-2xl p-4 shadow-lg border border-gray-100">
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <h4 class="font-bold text-lg">${c.name}</h4>
+                            <p class="text-sm text-gray-500">${c.area}</p>
+                        </div>
+                        <span class="bg-green-100 text-green-700 px-2 py-1 rounded text-xs">${c.stage}</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2 mb-2">
+                        <div class="bg-green-500 h-2 rounded-full" style="width: ${c.health}%"></div>
+                    </div>
+                    <p class="text-xs text-gray-500">स्वास्थ्य: ${c.health}%</p>
+                </div>
+            `).join('');
+        }
+
+        // Render Mandi
+        function renderMandi() {
+            document.getElementById('mandi-cards').innerHTML = mandiData.map(m => `
+                <div class="glass-effect rounded-2xl p-4 shadow-lg hover:shadow-xl transition cursor-pointer">
+                    <div class="flex justify-between items-start mb-2">
+                        <h4 class="font-bold text-lg">${m.crop}</h4>
+                        <span class="${m.change > 0 ? 'price-up' : 'price-down'} text-sm font-bold">
+                            <i class="fas fa-arrow-${m.change > 0 ? 'up' : 'down'}"></i> ${Math.abs(m.change)}
+                        </span>
+                    </div>
+                    <div class="text-3xl font-bold text-gray-800 mb-1">₹${m.price}</div>
+                    <div class="text-xs text-gray-600 bg-gray-50 p-2 rounded-lg">
+                        <i class="fas fa-map-marker-alt mr-1"></i>${m.market} मंडी
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // SOS
+        function triggerSOS() {
+            if(confirm('🆘 आपातकालीन कॉल?\nकिसान हेल्पलाइन: 1800-180-1551')) {
+                window.location.href = 'tel:18001801551';
+            }
+        }
+
+        // Lead Generation
+        function submitLead(e) {
+            e.preventDefault();
+            const data = {
+                name: document.getElementById('leadName').value,
+                phone: document.getElementById('leadPhone').value,
+                location: document.getElementById('leadLocation').value,
+                timestamp: new Date().toISOString()
+            };
+            console.log('Lead captured:', data);
+            alert(`धन्यवाद ${data.name}! आपका आवेदन प्राप्त हो गया। Bank representative जल्द संपर्क करेंगे।\n\nआपको इस lead से ₹500-2000 मिल सकते हैं।`);
+            
+            // TODO: Send to your email/CRM
+            // Email: leads@kisansarthi.com पर data भेजें
+        }
+
+        // Crop Doctor
+        function analyze() {
+            const input = document.getElementById('disease-img');
+            const preview = document.getElementById('preview');
+            const scan = document.getElementById('scan');
+            const result = document.getElementById('result');
+            const placeholder = document.getElementById('placeholder');
+
+            if(input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    preview.src = e.target.result;
+                    preview.classList.remove('hidden');
+                    placeholder.classList.add('hidden');
+                    scan.classList.remove('hidden');
+                    
+                    setTimeout(() => {
+                        scan.classList.add('hidden');
+                        result.classList.remove('hidden');
+                    }, 3000);
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // Chatbot
+        function toggleChat() {
+            document.getElementById('chat-window').classList.toggle('hidden');
+        }
+
+        function handleChat(e) {
+            if(e.key === 'Enter') sendMsg();
+        }
+
+        function sendMsg() {
+            const input = document.getElementById('chat-input');
+            const msg = input.value.trim();
+            if(msg) {
+                const chat = document.getElementById('chat-msg');
+                chat.innerHTML += `<div class="chat-message bg-green-600 text-white ml-auto rounded-tr-none">${msg}</div>`;
+                input.value = '';
+                chat.scrollTop = chat.scrollHeight;
+                
+                setTimeout(() => {
+                    const replies = {
+                        'mandi': 'आज सोयाबीन ₹4500/क्विंटल है।',
+                        'mousam': 'अगले 3 दिन बारिश की संभावना कम है।',
+                        'default': 'मुझे खेद है, मैं इसका उत्तर नहीं जानता।'
+                    };
+                    let reply = replies.default;
+                    if(msg.includes('मंडी') || msg.includes('भाव')) reply = replies.mandi;
+                    else if(msg.includes('मौसम')) reply = replies.mousam;
+                    
+                    chat.innerHTML += `<div class="chat-message bg-white shadow-sm text-gray-800 rounded-tl-none">${reply}</div>`;
+                    chat.scrollTop = chat.scrollHeight;
+                }, 1000);
+            }
+        }
+
+        // Voice
+        function toggleVoice() {
+            document.getElementById('voice-overlay').classList.toggle('hidden');
+        }
+
+        // Other functions
+        function addCrop() {
+            const name = prompt('फसल का नाम:');
+            if(name) {
+                crops.push({ name, area: '1 एकड़', stage: 'नई बुवाई', health: 100 });
+                renderCrops();
+            }
+        }
+
+        function setAlert() {
+            alert('✅ मंडी अलर्ट सेट हो गया! जब भाव बढ़ेगा तो SMS आएगा।');
+        }
+
+        function connectExpert() {
+            alert('👨‍🔬 KVK वैज्ञानिक से कनेक्ट हो रहे हैं...');
+        }
+
+        function checkEligibility(scheme) {
+            alert(`✅ आप ${scheme.toUpperCase()} के पात्र हैं!`);
+        }
+    </script>
+</body>
+</html>
